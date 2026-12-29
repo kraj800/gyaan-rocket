@@ -193,6 +193,16 @@
       margin-top:4px;
     }
     .register-error { min-height:18px; color:var(--red); font-size:13px; }
+    .otp-row { display:grid; grid-template-columns:1fr auto; gap:8px; }
+    .otp-row input { letter-spacing:.24em; text-align:center; }
+    .send-otp {
+      min-height:48px !important;
+      margin:0 !important;
+      padding:0 14px;
+      white-space:nowrap;
+      font-size:13px;
+    }
+    .otp-status { min-height:18px; color:var(--yellow); font-size:13px; text-align:center; }
     .consent { display:grid !important; grid-template-columns:18px 1fr; align-items:start; gap:8px !important; }
     .consent input { width:18px; min-height:18px; margin:2px 0 0; accent-color:var(--yellow); }
   </style>
@@ -315,6 +325,13 @@
                 maxlength="10" minlength="10" pattern="[0-9]{10}" required
                 placeholder="10-digit number" value="${profile?.mobile || ""}">
             </label>
+            <div class="otp-row">
+              <input id="playerOtp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code"
+                maxlength="6" minlength="6" pattern="[0-9]{6}" required
+                aria-label="6-digit OTP" placeholder="Enter OTP">
+              <button class="send-otp" type="button" id="sendOtp">Send OTP</button>
+            </div>
+            <div class="otp-status" id="otpStatus">Demo mode: OTP is shown on this page, not sent by SMS.</div>
             <label>Class
               <select id="playerClass" name="class" required>
                 <option value="">Class choose karein</option>
@@ -330,18 +347,43 @@
           </form>
         </div>
       </section>`);
+      let demoOtp="", demoOtpExpiry=0;
+      document.querySelector("#sendOtp").onclick=()=>{
+        const mobile=document.querySelector("#playerMobile").value.trim();
+        const status=document.querySelector("#otpStatus");
+        if(!/^[0-9]{10}$/.test(mobile)){
+          status.textContent="Pehle sahi 10-digit mobile number bhariye.";
+          status.style.color="var(--red)";
+          return;
+        }
+        demoOtp=String(Math.floor(100000+Math.random()*900000));
+        demoOtpExpiry=Date.now()+10*60*1000;
+        document.querySelector("#playerOtp").value="";
+        status.textContent=`Demo OTP: ${demoOtp} (10 minutes valid)`;
+        status.style.color="var(--yellow)";
+      };
+      document.querySelector("#playerMobile").oninput=()=>{
+        demoOtp="";
+        demoOtpExpiry=0;
+        document.querySelector("#otpStatus").textContent="Demo mode: OTP is shown on this page, not sent by SMS.";
+        document.querySelector("#otpStatus").style.color="var(--yellow)";
+      };
       document.querySelector("#registerForm").onsubmit=(event)=>{
         event.preventDefault();
         const name=document.querySelector("#playerName").value.trim();
         const mobile=document.querySelector("#playerMobile").value.trim();
+        const otp=document.querySelector("#playerOtp").value.trim();
         const playerClass=document.querySelector("#playerClass").value;
         const consent=document.querySelector("#consent").checked;
         const error=document.querySelector("#registerError");
         if(name.length<2){error.textContent="Naam kam se kam 2 letters ka hona chahiye.";return;}
         if(!/^[0-9]{10}$/.test(mobile)){error.textContent="Sahi 10-digit mobile number bhariye.";return;}
+        if(!demoOtp){error.textContent="Pehle Send OTP dabaiye.";return;}
+        if(Date.now()>demoOtpExpiry){error.textContent="OTP expire ho gaya. Naya OTP mangaiye.";return;}
+        if(otp!==demoOtp){error.textContent="Galat OTP. 6-digit demo OTP dobara dalein.";return;}
         if(!playerClass){error.textContent="Apni class choose karein.";return;}
         if(!consent){error.textContent="Device par details save karne ki permission zaroori hai.";return;}
-        store.set("gr-profile",JSON.stringify({name,mobile,class:playerClass}));
+        store.set("gr-profile",JSON.stringify({name,mobile,class:playerClass,mobileVerified:true}));
         lvl=playerClass==="1"||playerClass==="2"||playerClass==="3"||playerClass==="4"||playerClass==="5"?"1-5":
              playerClass==="6"||playerClass==="7"||playerClass==="8"?"6-8":"9-10";
         store.set("gr-lvl",lvl);
@@ -545,7 +587,8 @@
     }
 
     if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-    getProfile() ? home() : showRegistration();
+    const currentProfile=getProfile();
+    currentProfile?.mobileVerified ? home() : showRegistration();
   </script>
 </body>
 </html>

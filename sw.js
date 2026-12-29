@@ -1,4 +1,4 @@
-const CACHE = "gyaan-rocket-v2";
+const CACHE = "gyaan-rocket-v3";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", event => {
