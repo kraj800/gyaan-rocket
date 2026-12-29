@@ -312,7 +312,10 @@
           </button>`).join("")}
         </div>
         <button class="mix-btn" id="mixBtn">⚡ Rapid Mix · ${modes[difficulty].total} Questions</button>
-        <div class="footer">100% offline · Local progress saved</div>`);
+        <div class="footer">100% offline · Local progress saved<br>
+          <a href="mailto:paridevi593@gmail.com" style="color:inherit">Contact us</a> ·
+          <a href="./privacy-policy.html" style="color:inherit">Privacy Policy</a>
+        </div>`);
       document.querySelector("#soundBtn").onclick=()=>{sound=!sound;store.set("gr-sound",sound?"1":"0");document.querySelector("#soundBtn").textContent=sound?"🔊":"🔇";};
       document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{lvl=b.dataset.level;store.set("gr-lvl",lvl);home();});
       document.querySelectorAll("[data-diff]").forEach(b=>b.onclick=()=>{difficulty=b.dataset.diff;store.set("gr-diff",difficulty);home();});
