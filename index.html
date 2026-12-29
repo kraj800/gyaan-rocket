@@ -154,6 +154,47 @@
     .result-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .result-actions button { min-height:48px; border:0; border-radius:14px; background:var(--panel); }
     .result-actions .primary { background:var(--yellow); color:#171a2d; }
+    .registration {
+      min-height:calc(100vh - 24px);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:12px;
+    }
+    .registration-card {
+      border:1px solid rgba(255,255,255,.07);
+      border-radius:24px;
+      background:var(--panel);
+      padding:22px 16px;
+      box-shadow:var(--shadow);
+    }
+    .registration-card h1 { margin:8px 0 6px; }
+    .registration-card .rocket { font-size:52px; }
+    .register-form { display:flex; flex-direction:column; gap:10px; margin-top:18px; }
+    .register-form label { display:flex; flex-direction:column; gap:5px; font-size:13px; color:var(--muted); }
+    .register-form input,
+    .register-form select {
+      width:100%;
+      min-height:48px;
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:12px;
+      background:#111631;
+      color:var(--text);
+      padding:10px 12px;
+      font:700 16px system-ui, sans-serif;
+    }
+    .register-form button {
+      min-height:50px;
+      border:0;
+      border-radius:14px;
+      background:var(--yellow);
+      color:#171a2d;
+      font-weight:900;
+      margin-top:4px;
+    }
+    .register-error { min-height:18px; color:var(--red); font-size:13px; }
+    .consent { display:grid !important; grid-template-columns:18px 1fr; align-items:start; gap:8px !important; }
+    .consent input { width:18px; min-height:18px; margin:2px 0 0; accent-color:var(--yellow); }
   </style>
 </head>
 <body>
@@ -165,6 +206,9 @@
       get: (key, fallback) => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } },
       set: (key, value) => { try { localStorage.setItem(key, String(value)); } catch {} }
     };
+    function getProfile() {
+      try { return JSON.parse(store.get("gr-profile", "null")); } catch { return null; }
+    }
     let sound = store.get("gr-sound", "1") === "1";
     let lvl = store.get("gr-lvl", "6-8");
     let difficulty = store.get("gr-diff", "medium");
@@ -251,6 +295,58 @@
         <div class="brand"><span class="brand-mark">🚀</span><span>Gyaan Rocket</span></div>
         <button class="icon-btn" id="soundBtn" aria-label="Sound toggle">${sound?"🔊":"🔇"}</button>
       </header>`;
+    }
+    function showRegistration() {
+      const profile = getProfile();
+      $(`<section class="registration">
+        <div class="registration-card">
+          <div style="text-align:center">
+            <div class="rocket">🚀</div>
+            <h1>Player Details</h1>
+            <p class="muted">Game shuru karne se pehle details bhariye</p>
+          </div>
+          <form class="register-form" id="registerForm">
+            <label>Student ka naam
+              <input id="playerName" name="name" autocomplete="name" maxlength="40" required
+                placeholder="Apna naam" value="${profile?.name ? String(profile.name).replace(/[<>&"]/g, "") : ""}">
+            </label>
+            <label>Mobile number
+              <input id="playerMobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel"
+                maxlength="10" minlength="10" pattern="[0-9]{10}" required
+                placeholder="10-digit number" value="${profile?.mobile || ""}">
+            </label>
+            <label>Class
+              <select id="playerClass" name="class" required>
+                <option value="">Class choose karein</option>
+                ${Array.from({length:10},(_,i)=>i+1).map(c=>`<option value="${c}" ${profile?.class===String(c)?"selected":""}>Class ${c}</option>`).join("")}
+              </select>
+            </label>
+            <label class="consent">
+              <input id="consent" type="checkbox" required ${profile?"checked":""}>
+              <span>Main in details ko sirf is device par game ke profile ke liye save karne ki permission deta/deti hoon.</span>
+            </label>
+            <div class="register-error" id="registerError" role="alert"></div>
+            <button type="submit">Play Gyaan Rocket</button>
+          </form>
+        </div>
+      </section>`);
+      document.querySelector("#registerForm").onsubmit=(event)=>{
+        event.preventDefault();
+        const name=document.querySelector("#playerName").value.trim();
+        const mobile=document.querySelector("#playerMobile").value.trim();
+        const playerClass=document.querySelector("#playerClass").value;
+        const consent=document.querySelector("#consent").checked;
+        const error=document.querySelector("#registerError");
+        if(name.length<2){error.textContent="Naam kam se kam 2 letters ka hona chahiye.";return;}
+        if(!/^[0-9]{10}$/.test(mobile)){error.textContent="Sahi 10-digit mobile number bhariye.";return;}
+        if(!playerClass){error.textContent="Apni class choose karein.";return;}
+        if(!consent){error.textContent="Device par details save karne ki permission zaroori hai.";return;}
+        store.set("gr-profile",JSON.stringify({name,mobile,class:playerClass}));
+        lvl=playerClass==="1"||playerClass==="2"||playerClass==="3"||playerClass==="4"||playerClass==="5"?"1-5":
+             playerClass==="6"||playerClass==="7"||playerClass==="8"?"6-8":"9-10";
+        store.set("gr-lvl",lvl);
+        home();
+      };
     }
     function best(key) { return Number(store.get(`gr-best-${lvl}-${difficulty}-${key}`, "0")) || 0; }
     function xp() { return Number(store.get("gr-xp","0")) || 0; }
@@ -449,7 +545,7 @@
     }
 
     if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-    home();
+    getProfile() ? home() : showRegistration();
   </script>
 </body>
 </html>
