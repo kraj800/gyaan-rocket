@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#11152e">
+  <meta name="description" content="Gyaan Rocket - Class 1-10 ka fast, offline Hinglish quiz game.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='.9em' font-size='52'%3E🚀%3C/text%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.json">
+  <title>Gyaan Rocket</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d20;
+      --panel: #171d3b;
+      --panel2: #20284d;
+      --text: #f8fafc;
+      --muted: #aab2cf;
+      --violet: #7c83ff;
+      --yellow: #ffc857;
+      --green: #2dd4a7;
+      --red: #ff6482;
+      --shadow: 0 14px 34px rgba(0, 0, 0, .28);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font: 600 16px/1.45 system-ui, -apple-system, Segoe UI, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 8%, rgba(124,131,255,.18), transparent 22rem),
+        radial-gradient(circle at 85% 85%, rgba(45,212,167,.08), transparent 18rem),
+        var(--bg);
+      overflow-x: hidden;
+    }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid rgba(255,200,87,.55); outline-offset: 3px; }
+    .app {
+      width: min(100%, 520px);
+      min-height: 100%;
+      margin: auto;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; letter-spacing: -.02em; }
+    .brand-mark {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      border-radius: 12px; background: var(--panel); box-shadow: var(--shadow);
+    }
+    .icon-btn {
+      width: 38px; height: 38px; border: 0; border-radius: 12px;
+      background: var(--panel); box-shadow: var(--shadow); font-size: 17px;
+    }
+    .hero {
+      position: relative; overflow: hidden; text-align: center;
+      border: 1px solid rgba(255,255,255,.07); border-radius: 24px;
+      background: linear-gradient(145deg, rgba(124,131,255,.16), rgba(23,29,59,.96));
+      padding: 22px 16px 18px; box-shadow: var(--shadow);
+    }
+    .hero::after {
+      content: "✦  ·  ✦  ·  ·  ✦";
+      position: absolute; inset: 12px 10px auto; color: rgba(255,255,255,.16);
+      letter-spacing: 18px; font-size: 11px; text-align: left;
+    }
+    .rocket { font-size: 58px; line-height: 1; filter: drop-shadow(0 10px 12px rgba(124,131,255,.3)); animation: float 2.6s ease-in-out infinite; }
+    @keyframes float { 50% { transform: translateY(-8px) rotate(-2deg); } }
+    h1, h2, p { margin: 0; }
+    h1 { margin-top: 8px; font-size: 29px; line-height: 1.12; letter-spacing: -.04em; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hero .muted { max-width: 360px; margin: 7px auto 12px; }
+    .pills { display:flex; justify-content:center; flex-wrap:wrap; gap:7px; }
+    .pill {
+      border: 1px solid rgba(255,255,255,.08); border-radius: 999px;
+      background: rgba(9,13,32,.38); padding: 6px 9px; font-size: 12px;
+    }
+    .section-title { display:flex; align-items:center; justify-content:space-between; font-size:13px; color:var(--muted); }
+    .segment { display:grid; grid-template-columns: repeat(3,1fr); gap:7px; }
+    .segment button {
+      min-height: 44px; border: 1px solid rgba(255,255,255,.07); border-radius:13px;
+      background:var(--panel); font-size:13px;
+    }
+    .segment button.active { background: var(--yellow); color:#171a2d; border-color: var(--yellow); }
+    .subject-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .subject {
+      min-height: 112px; text-align:left; border:1px solid rgba(255,255,255,.07);
+      border-radius:18px; background:var(--panel); box-shadow:var(--shadow);
+      padding:14px; display:flex; flex-direction:column; justify-content:space-between;
+      transition:.12s transform;
+    }
+    .subject:active { transform:scale(.98); }
+    .subject .icon { font-size:26px; }
+    .subject strong { font-size:16px; }
+    .subject small { color:var(--muted); font-size:11px; }
+    .mix-btn {
+      min-height:54px; border:0; border-radius:16px; background:var(--violet);
+      box-shadow:0 12px 24px rgba(124,131,255,.22); font-weight:900;
+    }
+    .footer { margin-top:auto; text-align:center; color:var(--muted); font-size:11px; }
+    .game { flex:1; display:flex; flex-direction:column; gap:9px; min-height:0; }
+    .hud {
+      display:flex; align-items:center; justify-content:space-between;
+      border-radius:14px; background:var(--panel); padding:9px 11px; font-size:13px;
+      box-shadow:var(--shadow);
+    }
+    .progress { height:6px; border-radius:99px; background:#252b52; overflow:hidden; }
+    .progress div { height:100%; width:0; background:var(--yellow); transition:.25s width; }
+    .question {
+      min-height:68px; display:grid; place-items:center; text-align:center;
+      border-radius:16px; background:var(--panel); padding:10px 14px;
+      font-size:17px; box-shadow:var(--shadow);
+    }
+    .sky {
+      position:relative; flex:1; min-height:300px; overflow:hidden;
+      border:1px solid rgba(255,255,255,.06); border-radius:22px;
+      background:
+        radial-gradient(2px 2px at 12% 20%, #fff 60%, transparent 62%),
+        radial-gradient(2px 2px at 78% 14%, #fff 60%, transparent 62%),
+        radial-gradient(1px 1px at 38% 48%, #fff 60%, transparent 62%),
+        radial-gradient(2px 2px at 88% 68%, #fff 60%, transparent 62%),
+        linear-gradient(180deg, #151b3b, #0d1230);
+    }
+    .asteroid {
+      position:absolute; top:0; left:0; width:31.5%; min-height:82px;
+      padding:8px 5px; border:1px solid rgba(255,255,255,.12); border-radius:44% 56% 48% 52%;
+      background:linear-gradient(145deg,#545d9f,#343a72); box-shadow:0 8px 18px rgba(0,0,0,.32);
+      font-size:12px; line-height:1.15; overflow-wrap:anywhere;
+    }
+    .asteroid.correct { background:var(--green); border-color:#9df5dc; color:#09231c; }
+    .asteroid.wrong { background:var(--red); border-color:#ffc0ce; }
+    .ship { text-align:center; font-size:42px; line-height:1; height:46px; transition:.2s transform; }
+    .ship.bump { animation:bump .35s ease; }
+    @keyframes bump { 25%,75% { transform:translateX(-8px); } 50% { transform:translateX(8px); } }
+    .message { min-height:24px; text-align:center; font-size:13px; }
+    .game-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .game-actions button { min-height:43px; border:0; border-radius:13px; background:var(--panel); }
+    .overlay {
+      position:absolute; z-index:5; inset:0; display:grid; place-items:center;
+      background:rgba(8,12,35,.88); text-align:center;
+    }
+    .overlay button { margin-top:12px; border:0; border-radius:14px; background:var(--yellow); color:#171a2d; padding:11px 28px; }
+    .result { display:flex; flex-direction:column; gap:10px; }
+    .result-card { text-align:center; border-radius:24px; background:var(--panel); padding:20px 14px; box-shadow:var(--shadow); }
+    .result-card .trophy { font-size:48px; }
+    .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+    .stat { border-radius:14px; background:var(--panel); padding:11px; text-align:center; }
+    .stat span { display:block; color:var(--muted); font-size:11px; }
+    .review { max-height:220px; overflow:auto; border-radius:18px; background:var(--panel); padding:14px; }
+    .review ul { margin:8px 0 0; padding-left:18px; }
+    .review li { margin:5px 0; font-size:13px; }
+    .result-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .result-actions button { min-height:48px; border:0; border-radius:14px; background:var(--panel); }
+    .result-actions .primary { background:var(--yellow); color:#171a2d; }
+  </style>
+</head>
+<body>
+  <main id="app" class="app"></main>
+  <script>
+    const app = document.querySelector("#app");
+    const $ = (html) => { app.innerHTML = html; };
+    const store = {
+      get: (key, fallback) => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } },
+      set: (key, value) => { try { localStorage.setItem(key, String(value)); } catch {} }
+    };
+    let sound = store.get("gr-sound", "1") === "1";
+    let lvl = store.get("gr-lvl", "6-8");
+    let difficulty = store.get("gr-diff", "medium");
+    let subject = "Maths";
+    let deck = [], index = 0, score = 0, lives = 3, streak = 0, maxStreak = 0, wrong = [];
+    let locked = false, paused = false, raf = 0, lastTime = 0, y = 0, roundId = 0, rocks = [], current = null;
+
+    const modes = {
+      easy: { name:"Easy", total:10, time:14000, min:8500, score:1 },
+      medium: { name:"Medium", total:12, time:11200, min:6200, score:1.3 },
+      hard: { name:"Hard", total:15, time:8200, min:4200, score:1.7 }
+    };
+    const icons = { Maths:"➗", Science:"🔬", English:"📚", GK:"🌍", Mix:"⚡" };
+
+    const bank = {
+      "1-5": {
+        Science:[
+          ["Gaay humein kya deti hai?","Doodh","Anda","Oon"],["Dekhne wala ang?","Aankh","Kaan","Naak"],
+          ["Barf kya hai?","Thos paani","Gas","Tel"],["Paudhe ki jad kya karti hai?","Paani sokhti hai","Phool banati hai","Udti hai"],
+          ["Machhli saans kisse leti hai?","Gills","Naak","Pankh"],["Sabse tez zameeni jaanwar?","Cheetah","Haathi","Gaay"],
+          ["Paani ubalne par kya banta hai?","Bhaap","Barf","Mitti"],["Kaunsa pakshi raat ko dekhta hai?","Ullu","Mor","Murga"],
+          ["Paudhon ko badhne ke liye kya chahiye?","Dhoop aur paani","Pathar","Plastic"]
+        ],
+        English:[
+          ["Hot ka opposite?","Cold","Warm","Wet"],["Cat ka plural?","Cats","Cates","Caties"],
+          ["A ke baad kaunsa letter?","B","C","D"],["I ___ a student.","am","is","are"],
+          ["___ umbrella","An","A","Two"],["Good ka opposite?","Bad","Tall","Fast"],
+          ["Boy ka opposite gender?","Girl","Man","King"],["Sunday ke baad kaunsa din?","Monday","Friday","March"]
+        ],
+        GK:[
+          ["Ek hafte mein kitne din?","7","6","8"],["Ek saal mein kitne mahine?","12","10","11"],
+          ["Bharat ka rashtriya pashu?","Baagh","Sher","Haathi"],["Bharat ki rajdhani?","New Delhi","Mumbai","Jaipur"],
+          ["Indradhanush mein kitne rang?","7","5","9"],["Bharat ka rashtriya pakshi?","Mor","Tota","Cheel"],
+          ["Ek ghante mein kitne minute?","60","30","100"],["Independence Day kab?","15 August","26 January","1 May"]
+        ]
+      },
+      "6-8": {
+        Science:[
+          ["Paudhe khana kis process se banate hain?","Photosynthesis","Respiration","Digestion"],
+          ["Paani ka chemical formula?","H₂O","CO₂","O₂"],["Sabse bada grah?","Jupiter","Saturn","Earth"],
+          ["Khoon pump karne wala ang?","Dil","Phephde","Liver"],["Cell ka powerhouse?","Mitochondria","Nucleus","Ribosome"],
+          ["Force ki SI unit?","Newton","Joule","Watt"],["Sooraj ke sabse paas grah?","Budh","Shukra","Mangal"],
+          ["Red Planet kis grah ko kehte hain?","Mangal","Budh","Varun"]
+        ],
+        English:[
+          ["Happy ka opposite?","Sad","Glad","Kind"],["Go ka past tense?","Went","Gone","Goed"],
+          ["Child ka plural?","Children","Childs","Childes"],["Big ka synonym?","Large","Tiny","Thin"],
+          ["She ___ to school daily.","goes","go","going"],["An ___ a day.","apple","apples","an apple"],
+          ["Quickly kya hai?","Adverb","Noun","Adjective"],["Synonym of begin?","Start","End","Delay"]
+        ],
+        GK:[
+          ["Bharat ki rajdhani?","New Delhi","Mumbai","Kolkata"],["Bharat ka rashtriya pakshi?","Mor","Tota","Hans"],
+          ["Bharat ka samvidhan kab lagu hua?","26 Jan 1950","15 Aug 1947","2 Oct 1950"],
+          ["Sabse bada mahasagar?","Prashant","Hind","Atlantic"],["Bharat ke pehle PM?","Jawaharlal Nehru","Rajendra Prasad","Sardar Patel"],
+          ["Mount Everest kis desh mein hai?","Nepal","India","Bhutan"],["ISRO ka mukhyalay kahan?","Bengaluru","Chennai","Hyderabad"]
+        ]
+      },
+      "9-10": {
+        Science:[
+          ["Acid neele litmus ko kya karta hai?","Laal","Hara","Badlav nahi"],["Ohm ka niyam?","V = IR","V = I/R","I = VR"],
+          ["Namak ka chemical formula?","NaCl","KCl","CaCO₃"],["DNA mukhya roop se kahan hota hai?","Nucleus","Ribosome","Cell wall"],
+          ["Carbon ka atomic number?","6","12","8"],["Insulin kahan banta hai?","Pancreas","Liver","Kidney"],
+          ["Shuddh paani ka pH?","7","1","14"],["Power ki SI unit?","Watt","Joule","Newton"]
+        ],
+        English:[
+          ["Passive: He writes a letter.","A letter is written by him.","A letter was written by him.","He is written a letter."],
+          ["Abundant ka synonym?","Plentiful","Scarce","Tiny"],["Ancient ka antonym?","Modern","Old","Historic"],
+          ["She has lived here ___ 2020.","since","for","from"],["Once in a blue moon ka matlab?","Bahut kam","Roz","Raat ko"],
+          ["Sahi spelling?","Accommodate","Accomodate","Acommodate"],["Benevolent ka synonym?","Kind","Cruel","Strict"]
+        ],
+        GK:[
+          ["Drafting Committee ke adhyaksh?","Dr. B. R. Ambedkar","Rajendra Prasad","Nehru"],
+          ["Plassey ka yuddh kab?","1757","1857","1764"],["Jallianwala Bagh kab?","1919","1930","1942"],
+          ["RBI ka mukhyalay?","Mumbai","New Delhi","Kolkata"],["Rajya Sabha ka sabhapati?","Uprashtrapati","Rashtrapati","Pradhan Mantri"],
+          ["Dandi March kis saal?","1930","1920","1942"],["GST Bharat mein kab?","2017","2015","2019"]
+        ]
+      }
+    };
+
+    function random(n) { return Math.floor(Math.random()*n); }
+    function shuffle(arr) { const a=[...arr]; for(let i=a.length-1;i>0;i--){let j=random(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; }
+    function topbar() {
+      return `<header class="topbar">
+        <div class="brand"><span class="brand-mark">🚀</span><span>Gyaan Rocket</span></div>
+        <button class="icon-btn" id="soundBtn" aria-label="Sound toggle">${sound?"🔊":"🔇"}</button>
+      </header>`;
+    }
+    function best(key) { return Number(store.get(`gr-best-${lvl}-${difficulty}-${key}`, "0")) || 0; }
+    function xp() { return Number(store.get("gr-xp","0")) || 0; }
+    function rank(x) { return x>=2000?"Commander":x>=1000?"Captain":x>=400?"Pilot":"Cadet"; }
+    function beep(ok) {
+      if(!sound) return;
+      try {
+        const Ctx=window.AudioContext||window.webkitAudioContext, ctx=new Ctx(), osc=ctx.createOscillator(), gain=ctx.createGain();
+        osc.frequency.value=ok?660:180; osc.type=ok?"triangle":"sawtooth";
+        gain.gain.setValueAtTime(.06,ctx.currentTime); gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.15);
+        osc.connect(gain).connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime+.16);
+      } catch {}
+    }
+    function vibrate(ms) { try { navigator.vibrate?.(ms); } catch {} }
+
+    function mathDeck(count) {
+      const deck=[];
+      for(let i=0;i<count;i++){
+        const a=random(difficulty==="hard"?20:12)+2, b=random(difficulty==="easy"?8:12)+2;
+        let q, ans;
+        if(lvl==="1-5"){q=`${a} + ${b} = ?`;ans=a+b;}
+        else if(lvl==="6-8"){
+          if(random(2)===0){q=`${a} × ${b} = ?`;ans=a*b;}
+          else {q=`${a*b} ÷ ${a} = ?`;ans=b;}
+        }
+        else {
+          if(random(2)===0){q=`√${a*a} × ${b} = ?`;ans=a*b;}
+          else {q=`${a}² + ${b} = ?`;ans=a*a+b;}
+        }
+        const options=new Set([String(ans)]);
+        while(options.size<3){
+          const delta=random(7)-3;
+          const val=ans+(delta===0?4:delta);
+          if(val>=0) options.add(String(val));
+        }
+        const vals=shuffle([...options]);
+        deck.push([q,String(ans),vals.filter(v=>v!==String(ans))[0],vals.filter(v=>v!==String(ans))[1]]);
+      }
+      return deck;
+    }
+
+    function home() {
+      cancelAnimationFrame(raf);
+      const x=xp();
+      $(`${topbar()}
+        <section class="hero">
+          <div class="rocket">🚀</div>
+          <h1>Gyaan Rocket</h1>
+          <p class="muted">Sahi jawab wala asteroid pakdo aur apna score rocket ki tarah udao!</p>
+          <div class="pills"><span class="pill">🏅 ${rank(x)}</span><span class="pill">✨ ${x} XP</span></div>
+        </section>
+        <div class="section-title"><span>CLASS SELECT</span></div>
+        <div class="segment" id="levels">${["1-5","6-8","9-10"].map(v=>`<button data-level="${v}" class="${lvl===v?"active":""}">Class ${v}</button>`).join("")}</div>
+        <div class="section-title"><span>DIFFICULTY</span></div>
+        <div class="segment" id="difficulties">${Object.entries(modes).map(([k,v])=>`<button data-diff="${k}" class="${difficulty===k?"active":""}">${v.name}</button>`).join("")}</div>
+        <div class="subject-grid">
+          ${["Maths","Science","English","GK"].map(s=>`<button class="subject" data-subject="${s}">
+            <span class="icon">${icons[s]}</span><strong>${s}</strong><small>${best(s)?`Best: ${best(s)}`:"Start mission"}</small>
+          </button>`).join("")}
+        </div>
+        <button class="mix-btn" id="mixBtn">⚡ Rapid Mix · ${modes[difficulty].total} Questions</button>
+        <div class="footer">100% offline · Local progress saved</div>`);
+      document.querySelector("#soundBtn").onclick=()=>{sound=!sound;store.set("gr-sound",sound?"1":"0");document.querySelector("#soundBtn").textContent=sound?"🔊":"🔇";};
+      document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{lvl=b.dataset.level;store.set("gr-lvl",lvl);home();});
+      document.querySelectorAll("[data-diff]").forEach(b=>b.onclick=()=>{difficulty=b.dataset.diff;store.set("gr-diff",difficulty);home();});
+      document.querySelectorAll("[data-subject]").forEach(b=>b.onclick=()=>start(b.dataset.subject));
+      document.querySelector("#mixBtn").onclick=()=>start("Mix");
+    }
+
+    function buildDeck(s) {
+      const count=modes[difficulty].total;
+      if(s==="Maths") return shuffle(mathDeck(count)).slice(0,count);
+      if(s==="Mix"){
+        const all=[...bank[lvl].Science,...bank[lvl].English,...bank[lvl].GK,...mathDeck(6)];
+        return shuffle(all).slice(0,count);
+      }
+      return shuffle(bank[lvl][s]).slice(0,count);
+    }
+
+    function start(s) {
+      subject=s; deck=buildDeck(s); index=0; score=0; lives=3; streak=0; maxStreak=0; wrong=[]; locked=false; paused=false; roundId++;
+      $(`<div class="game">${topbar()}
+        <div class="hud"><span id="lives"></span><span>${index+1}/${deck.length} · ${subject}</span><span id="score">⭐ 0</span></div>
+        <div class="progress"><div id="progress"></div></div>
+        <div class="question" id="question"></div>
+        <div class="sky" id="sky"><div id="lane"></div></div>
+        <div class="ship" id="ship">🚀</div>
+        <div class="message" id="message"></div>
+        <div class="game-actions"><button id="pause">⏸ Pause</button><button id="home">⌂ Home</button></div>
+      </div>`);
+      document.querySelector("#soundBtn").onclick=()=>{sound=!sound;store.set("gr-sound",sound?"1":"0");document.querySelector("#soundBtn").textContent=sound?"🔊":"🔇";};
+      document.querySelector("#pause").onclick=togglePause;
+      document.querySelector("#home").onclick=home;
+      nextRound();
+    }
+
+    function updateHud() {
+      document.querySelector("#lives").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);
+      document.querySelector("#score").textContent=`⭐ ${score}`;
+      document.querySelector(".hud span:nth-child(2)").textContent=`${index+1}/${deck.length} · ${subject}`;
+      document.querySelector("#progress").style.width=`${(index/deck.length)*100}%`;
+    }
+
+    function nextRound() {
+      if(lives<=0||index>=deck.length) return finish();
+      const id=++roundId;
+      locked=false; paused=false; y=0; lastTime=0; current=deck[index];
+      updateHud();
+      document.querySelector("#question").textContent=current[0];
+      document.querySelector("#message").textContent="";
+      document.querySelector("#message").style.color="";
+      document.querySelector("#lane").innerHTML="";
+      rocks=shuffle(current.slice(1)).map((text,i)=>{
+        const b=document.createElement("button");
+        b.className="asteroid"; b.textContent=text; b.style.left=`${i*34.25}%`;
+        b.onclick=()=>answer(text,b,id); document.querySelector("#lane").append(b); return b;
+      });
+      cancelAnimationFrame(raf); raf=requestAnimationFrame(fall);
+    }
+
+    function fall(time) {
+      if(locked||paused||!document.querySelector("#sky")) return;
+      const dt=lastTime?Math.min(time-lastTime,50):0; lastTime=time;
+      const cfg=modes[difficulty], sky=document.querySelector("#sky"), max=Math.max(80,sky.clientHeight-92);
+      const duration=Math.max(cfg.min,cfg.time-index*480);
+      y+=dt*max/duration;
+      rocks.forEach((r,i)=>r.style.top=`${Math.min(max,y+(i===1?12:0))}px`);
+      if(y>=max) answer(null,null,roundId);
+      else raf=requestAnimationFrame(fall);
+    }
+
+    function answer(text,button,id) {
+      if(locked||id!==roundId) return;
+      locked=true; cancelAnimationFrame(raf);
+      const correct=text===current[1];
+      if(correct){
+        streak++; maxStreak=Math.max(maxStreak,streak);
+        const gain=Math.round((10+(streak>2?5:0))*modes[difficulty].score);
+        score+=gain; beep(true); vibrate(20);
+        document.querySelector("#message").style.color="var(--green)";
+        document.querySelector("#message").textContent=streak>2?`🔥 ${streak} streak · +${gain}`:`✅ Shabash! · +${gain}`;
+      }else{
+        streak=0;lives--;wrong.push(current);beep(false);vibrate(70);
+        const ship=document.querySelector("#ship");ship.classList.remove("bump");void ship.offsetWidth;ship.classList.add("bump");
+        document.querySelector("#message").style.color="var(--red)";
+        document.querySelector("#message").textContent=`${text===null?"💥 Time khatam!":"❌ Galat!"} Sahi: ${current[1]}`;
+      }
+      rocks.forEach(r=>{
+        r.disabled=true;
+        if(r.textContent===current[1]) r.classList.add("correct");
+        else if(r===button&&!correct) r.classList.add("wrong");
+        else r.style.opacity=".28";
+      });
+      index++;
+      setTimeout(()=>{if(id===roundId&&!paused)nextRound();},correct?850:1900);
+    }
+
+    function togglePause() {
+      if(locked&&!paused) return;
+      paused=!paused;
+      const btn=document.querySelector("#pause");
+      if(paused){
+        cancelAnimationFrame(raf);
+        btn.textContent="▶ Resume";
+        const ov=document.createElement("div");ov.className="overlay";ov.id="pauseOverlay";
+        ov.innerHTML=`<div><b style="font-size:20px">Mission Paused</b><br><button id="resume">Resume</button></div>`;
+        document.querySelector("#sky").append(ov);
+        document.querySelector("#resume").onclick=togglePause;
+      }else{
+        btn.textContent="⏸ Pause";document.querySelector("#pauseOverlay")?.remove();lastTime=0;raf=requestAnimationFrame(fall);
+      }
+    }
+
+    function finish() {
+      cancelAnimationFrame(raf);
+      const old=Number(store.get(`gr-best-${lvl}-${difficulty}-${subject}`,"0"))||0;
+      const bestScore=Math.max(score,old);store.set(`gr-best-${lvl}-${difficulty}-${subject}`,bestScore);
+      const gain=Math.round(score/2);store.set("gr-xp",xp()+gain);
+      const accuracy=Math.round(((deck.length-wrong.length)/deck.length)*100);
+      $(`<div class="result">${topbar()}
+        <section class="result-card"><div class="trophy">${lives>0?"🏆":"💫"}</div><h1>${lives>0?"Mission poora!":"Rocket gir gaya!"}</h1></section>
+        <div class="stats">
+          <div class="stat"><b>${score}</b><span>Score</span></div><div class="stat"><b>${bestScore}</b><span>Best</span></div>
+          <div class="stat"><b>${accuracy}%</b><span>Accuracy</span></div><div class="stat"><b>${maxStreak}</b><span>Max streak</span></div>
+        </div>
+        ${wrong.length?`<div class="review"><b>Revision karo (${wrong.length})</b><ul>${wrong.map(q=>`<li>${q[0]} <b>→ ${q[1]}</b></li>`).join("")}</ul></div>`:`<div class="review" style="text-align:center"><b>Perfect Run! 👏</b></div>`}
+        <div class="result-actions"><button class="primary" id="again">Dobara khelo</button><button id="home">Home</button></div>
+        <div class="footer">+${gain} XP earned</div>
+      </div>`);
+      document.querySelector("#soundBtn").onclick=()=>{sound=!sound;store.set("gr-sound",sound?"1":"0");document.querySelector("#soundBtn").textContent=sound?"🔊":"🔇";};
+      document.querySelector("#again").onclick=()=>start(subject);
+      document.querySelector("#home").onclick=home;
+    }
+
+    if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+    home();
+  </script>
+</body>
+</html>

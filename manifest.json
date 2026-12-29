@@ -1,0 +1,17 @@
+{
+  "name": "Gyaan Rocket",
+  "short_name": "GyaanRocket",
+  "description": "Offline Hinglish quiz game for Classes 1-10",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090d20",
+  "theme_color": "#11152e",
+  "icons": [
+    {
+      "src": "./app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

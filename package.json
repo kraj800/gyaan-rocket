@@ -1,0 +1,25 @@
+{
+  "name": "gyaan-rocket",
+  "version": "1.0.0",
+  "description": "Offline Hinglish quiz app for Classes 1-10",
+  "main": "sw.js",
+  "scripts": {
+    "start": "npx http-server . -p 4173 -c-1",
+    "build": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist',{recursive:true});for(const f of ['index.html','manifest.json','sw.js','privacy-policy.html','app-icon-512.png'])fs.copyFileSync(f,'dist/'+f)\"",
+    "android:add": "npx cap add android",
+    "android:sync": "npm run build && npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleRelease",
+    "android:bundle": "npm run android:sync && cd android && ./gradlew bundleRelease",
+    "assets": "npx capacitor-assets generate --iconBackgroundColor '#090d20' --iconBackgroundColorDark '#090d20'"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1"
+  }
+}
